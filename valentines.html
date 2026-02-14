@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Very Important Question</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fff5f7;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+        .btn-transition {
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), font-size 0.2s ease;
+        }
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        #no-button {
+            z-index: 50;
+            transition: left 0.2s ease, top 0.2s ease, background-color 0.3s ease;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Contenedor Principal -->
+    <div id="main-card" class="bg-white p-8 md:p-12 rounded-[2rem] shadow-xl max-w-md w-full text-center relative z-10 border-4 border-pink-100">
+        
+        <!-- Estado Inicial -->
+        <div id="proposal-stage">
+            <div class="mb-6 floating">
+                <img src="https://i.pinimg.com/originals/bd/0a/97/bd0a97088a1a8f2ab9352c16318e7574.jpg" 
+                     alt="Osito romántico" 
+                     class="mx-auto rounded-3xl w-56 h-56 object-cover shadow-md border-4 border-pink-50"
+                     onerror="this.src='https://via.placeholder.com/200?text=Love'">
+            </div>
+
+            <h1 class="text-3xl md:text-4xl font-bold text-pink-600 mb-4 leading-tight">
+                Ñañi... ¿Puedo ser tu cita este San Valentín?
+            </h1>
+            
+            <p class="text-pink-400 text-sm md:text-base mb-8 italic opacity-80">
+                Te prometo que lo pasarás increíble
+            </p>
+
+            <!-- Contenedor de botones -->
+            <div id="button-container" class="flex flex-row items-center justify-center gap-6 min-h-[120px] relative">
+                <button id="yes-button" 
+                        class="btn-transition bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 px-10 rounded-full shadow-lg hover:shadow-pink-200 focus:outline-none transform hover:scale-110 active:scale-95">
+                    ¡SÍ!
+                </button>
+
+                <button id="no-button" 
+                        class="bg-pink-50 text-pink-400 font-semibold py-3 px-8 rounded-full border-2 border-pink-100 hover:bg-white hover:border-pink-300 transition-colors">
+                    No
+                </button>
+            </div>
+        </div>
+
+        <!-- Estado de Éxito -->
+        <div id="success-stage" class="hidden animate-fade-in">
+            <div class="mb-6 floating">
+                <img src="https://i.pinimg.com/originals/a9/fb/d4/a9fbd437bf2255bf60b6bff1fabf4bed.gif" 
+                     alt="Celebración romántica" 
+                     class="mx-auto rounded-3xl w-64 h-64 object-cover shadow-md border-4 border-pink-50">
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-red-500 mb-4">
+                DAANNII, sabía que dirías que sí!! ❤️
+            </h1>
+            <p class="text-pink-400 text-lg">
+                ¡Va a ser el mejor día de todos! A las 3pm pasaré por ti =)
+            </p>
+        </div>
+    </div>
+
+    <!-- Elementos decorativos de fondo -->
+    <div class="fixed inset-0 pointer-events-none opacity-20 z-0">
+        <div class="absolute top-10 left-10 text-4xl">🎀</div>
+        <div class="absolute bottom-20 right-10 text-4xl">💖</div>
+        <div class="absolute top-1/4 right-20 text-4xl">💌</div>
+        <div class="absolute bottom-1/4 left-20 text-4xl">🌷</div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yes-button');
+        const noBtn = document.getElementById('no-button');
+        const proposalStage = document.getElementById('proposal-stage');
+        const successStage = document.getElementById('success-stage');
+
+        let yesFontSize = 1.25; 
+        let yesPaddingX = 2.5; 
+        let yesPaddingY = 1; 
+        let hasMoved = false;
+
+        const moveNoButton = () => {
+            if (!hasMoved) {
+                noBtn.style.position = 'fixed';
+                hasMoved = true;
+            }
+
+            const padding = 30;
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - padding);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - padding);
+            
+            noBtn.style.left = `${Math.max(padding, x)}px`;
+            noBtn.style.top = `${Math.max(padding, y)}px`;
+
+            // El botón SÍ crece
+            yesFontSize += 0.35;
+            yesPaddingX += 0.6;
+            yesPaddingY += 0.25;
+            
+            yesBtn.style.fontSize = `${yesFontSize}rem`;
+            yesBtn.style.padding = `${yesPaddingY}rem ${yesPaddingX}rem`;
+            
+            if (yesFontSize > 3.5) {
+                yesBtn.classList.remove('bg-pink-500');
+                yesBtn.classList.add('bg-red-500', 'animate-pulse');
+                yesBtn.innerText = "¡DÍ QUE SÍ! ❤️";
+            }
+        };
+
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        yesBtn.addEventListener('click', () => {
+            proposalStage.classList.add('hidden');
+            successStage.classList.remove('hidden');
+            noBtn.style.display = 'none';
+            
+            const duration = 7 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 35, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 70 * (timeLeft / duration);
+                
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+                    colors: ['#ff69b4', '#ff1493', '#ffffff', '#ff0000']
+                }));
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+                    colors: ['#ff69b4', '#ff1493', '#ffffff', '#ff0000']
+                }));
+            }, 250);
+        });
+    </script>
+</body>
+</html>
